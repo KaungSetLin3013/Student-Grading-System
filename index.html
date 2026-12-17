@@ -3,27 +3,44 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Student Grading System</title>
+<title>Student Grading System | Grade, GPA &amp; Average Calculator</title>
+<meta name="description" content="Student Grading System: enter marks for any subjects and instantly get the average, GPA, letter grade and a radar chart. Runs in your browser; saved results stay on your device and can be exported to CSV.">
+<meta name="keywords" content="student grading system, grade calculator, GPA calculator, average marks, report card, CSV export, radar chart">
+<meta name="author" content="Kaung Set Lin">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0d0805">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Student Grading System">
+<meta property="og:description" content="Calculate average, GPA and grade from any subjects, with a radar chart and local history.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Student Grading System">
+<meta name="twitter:description" content="Calculate average, GPA and grade from any subjects, with a radar chart and local history.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230d0805'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='%23ff7a1a' font-family='Georgia,serif' font-weight='700'%3EA%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Student Grading System","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","inLanguage":"en","author":{"@type":"Person","name":"Kaung Set Lin"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
    TOKENS
    ============================================================ */
 :root{
-  --void:#07070c;
-  --panel:#0f0f18;
-  --panel-2:#141420;
-  --line:rgba(212,175,55,.18);
-  --line-bright:rgba(212,175,55,.4);
-  --gold:#d4af37;
-  --gold-bright:#f2d879;
-  --cyan:#2dd8dd;
-  --cyan-bright:#7cf1f4;
+  --void:#0d0805;
+  --panel:#17100a;
+  --panel-2:#1e150d;
+  --line:rgba(255,122,26,.18);
+  --line-bright:rgba(255,122,26,.4);
+  --gold:#ff7a1a;
+  --gold-bright:#ffa55c;
+  --cyan:#ffc233;
+  --cyan-bright:#ffdb7a;
   --danger:#ff4d6d;
   --danger-bright:#ff8095;
-  --text:#e9e6f5;
-  --muted:#8b899e;
+  --text:#f3e6d8;
+  --muted:#a8957f;
   --font-display:'Cinzel',serif;
   --font-body:'Space Grotesk',sans-serif;
   --font-mono:'JetBrains Mono',monospace;
@@ -50,8 +67,8 @@ body{
 .bg-grid{
   position:fixed; inset:0; z-index:0; pointer-events:none;
   background-image:
-    linear-gradient(rgba(212,175,55,.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(212,175,55,.05) 1px, transparent 1px);
+    linear-gradient(rgba(255,122,26,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,122,26,.05) 1px, transparent 1px);
   background-size:44px 44px;
   mask-image:radial-gradient(ellipse 80% 60% at 50% 20%, black 20%, transparent 75%);
   animation:driftGrid 30s linear infinite;
@@ -63,8 +80,8 @@ body{
 .bg-glow{
   position:fixed; inset:0; z-index:0; pointer-events:none;
   background:
-    radial-gradient(600px 400px at 15% -5%, rgba(45,216,221,.10), transparent 60%),
-    radial-gradient(700px 500px at 85% 10%, rgba(212,175,55,.10), transparent 60%),
+    radial-gradient(600px 400px at 15% -5%, rgba(255,194,51,.10), transparent 60%),
+    radial-gradient(700px 500px at 85% 10%, rgba(255,122,26,.10), transparent 60%),
     radial-gradient(900px 700px at 50% 110%, rgba(255,77,109,.06), transparent 60%);
 }
 .bg-vignette{
@@ -75,7 +92,7 @@ body{
   position:fixed; width:280px; height:280px; border-radius:50%;
   pointer-events:none; z-index:2; left:0; top:0;
   transform:translate(-50%,-50%);
-  background:radial-gradient(circle, rgba(45,216,221,.10), transparent 70%);
+  background:radial-gradient(circle, rgba(255,194,51,.10), transparent 70%);
   transition:opacity .3s ease;
   opacity:0;
 }
@@ -95,9 +112,9 @@ h1{
   font-size:clamp(28px,5vw,44px);
   letter-spacing:.03em;
   margin:10px 0 14px;
-  background:linear-gradient(180deg,var(--gold-bright),var(--gold) 60%,#8a6e1f);
+  background:linear-gradient(180deg,var(--gold-bright),var(--gold) 60%,#a24a0c);
   -webkit-background-clip:text; background-clip:text; color:transparent;
-  text-shadow:0 0 40px rgba(212,175,55,.25);
+  text-shadow:0 0 40px rgba(255,122,26,.25);
 }
 .divider{
   display:flex; align-items:center; justify-content:center; gap:14px;
@@ -109,14 +126,14 @@ h1{
 .panel{
   background:linear-gradient(180deg, var(--panel), var(--panel-2));
   border:1px solid var(--line);
-  border-radius:14px;
-  padding:26px;
+  border-radius:28px;
+  padding:28px;
   position:relative;
   box-shadow:0 20px 50px -30px rgba(0,0,0,.8);
 }
 .panel::before{
-  content:""; position:absolute; inset:0; border-radius:14px; padding:1px;
-  background:linear-gradient(135deg, rgba(212,175,55,.35), transparent 30%, transparent 70%, rgba(45,216,221,.25));
+  content:""; position:absolute; inset:0; border-radius:28px; padding:1px;
+  background:linear-gradient(135deg, rgba(255,122,26,.35), transparent 30%, transparent 70%, rgba(255,194,51,.25));
   -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite:xor; mask-composite:exclude;
   pointer-events:none;
@@ -148,15 +165,15 @@ label{
 }
 input[type="text"], input[type="number"]{
   width:100%; background:rgba(255,255,255,.03);
-  border:1px solid var(--line); border-radius:8px;
-  padding:11px 13px; color:var(--text); font-family:var(--font-body); font-size:15px;
+  border:1px solid var(--line); border-radius:16px;
+  padding:12px 16px; color:var(--text); font-family:var(--font-body); font-size:15px;
   transition:border-color .2s, box-shadow .2s, background .2s;
 }
-input::placeholder{color:#5a586a;}
+input::placeholder{color:#6e5c4b;}
 input:focus{
   outline:none; border-color:var(--cyan);
-  box-shadow:0 0 0 3px rgba(45,216,221,.15);
-  background:rgba(45,216,221,.03);
+  box-shadow:0 0 0 3px rgba(255,194,51,.15);
+  background:rgba(255,194,51,.03);
 }
 input:invalid:not(:placeholder-shown){border-color:var(--danger);}
 
@@ -168,11 +185,11 @@ input:invalid:not(:placeholder-shown){border-color:var(--danger);}
 }
 .btn-ghost{
   font-family:var(--font-mono); font-size:11px; color:var(--cyan);
-  background:transparent; border:1px solid rgba(45,216,221,.35); border-radius:6px;
-  padding:6px 10px; cursor:pointer; letter-spacing:.03em;
+  background:transparent; border:1px solid rgba(255,194,51,.35); border-radius:999px;
+  padding:9px 16px; cursor:pointer; letter-spacing:.03em;
   transition:all .2s;
 }
-.btn-ghost:hover{background:rgba(45,216,221,.1); border-color:var(--cyan);}
+.btn-ghost:hover{background:rgba(255,194,51,.1); border-color:var(--cyan);}
 
 .subject-row{
   display:grid; grid-template-columns:1fr 90px 90px 28px; gap:10px; align-items:center; margin-bottom:10px;
@@ -186,19 +203,19 @@ input:invalid:not(:placeholder-shown){border-color:var(--danger);}
 .remove-subj:hover{color:var(--danger); background:rgba(255,77,109,.1);}
 .subj-chip{
   font-family:var(--font-mono); font-size:10px; text-align:center; padding:4px 0;
-  border-radius:6px; letter-spacing:.03em;
+  border-radius:12px; letter-spacing:.03em;
 }
 
 .submit-btn{
   width:100%; margin-top:22px;
-  background:linear-gradient(135deg, var(--gold), #a9841f);
-  color:#0c0a05; border:none; border-radius:9px;
-  padding:14px; font-family:var(--font-display); font-weight:700; font-size:15px;
+  background:linear-gradient(135deg, var(--gold), #c85a08);
+  color:#0c0a05; border:none; border-radius:999px;
+  padding:16px; font-family:var(--font-display); font-weight:700; font-size:15px;
   letter-spacing:.06em; text-transform:uppercase; cursor:pointer;
-  box-shadow:0 10px 30px -12px rgba(212,175,55,.6);
+  box-shadow:0 10px 30px -12px rgba(255,122,26,.6);
   transition:transform .15s, box-shadow .15s;
 }
-.submit-btn:hover{transform:translateY(-1px); box-shadow:0 14px 34px -12px rgba(212,175,55,.75);}
+.submit-btn:hover{transform:translateY(-1px); box-shadow:0 14px 34px -12px rgba(255,122,26,.75);}
 .submit-btn:active{transform:translateY(0);}
 
 .error-msg{
@@ -217,9 +234,9 @@ input:invalid:not(:placeholder-shown){border-color:var(--danger);}
   width:96px; height:96px; border-radius:50%; margin:6px auto 4px;
   display:flex; align-items:center; justify-content:center;
   font-family:var(--font-display); font-size:36px; font-weight:700;
-  background:radial-gradient(circle at 35% 30%, var(--gold-bright), var(--gold) 55%, #7d621b 100%);
+  background:radial-gradient(circle at 35% 30%, var(--gold-bright), var(--gold) 55%, #8f3f08 100%);
   color:#1a1406;
-  box-shadow:0 0 0 3px rgba(212,175,55,.2), 0 0 40px rgba(212,175,55,.35), inset 0 2px 6px rgba(255,255,255,.4), inset 0 -6px 10px rgba(0,0,0,.3);
+  box-shadow:0 0 0 3px rgba(255,122,26,.2), 0 0 40px rgba(255,122,26,.35), inset 0 2px 6px rgba(255,255,255,.4), inset 0 -6px 10px rgba(0,0,0,.3);
   transform:scale(0) rotate(-30deg);
   opacity:0;
 }
@@ -250,8 +267,8 @@ input:invalid:not(:placeholder-shown){border-color:var(--danger);}
 .history-head{display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; margin-bottom:16px;}
 .history-head .actions{display:flex; gap:8px;}
 .search-box{
-  background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:8px;
-  padding:9px 12px; color:var(--text); font-family:var(--font-body); font-size:13px; min-width:200px;
+  background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:999px;
+  padding:10px 18px; color:var(--text); font-family:var(--font-body); font-size:13px; min-width:200px;
 }
 .search-box:focus{outline:none; border-color:var(--cyan);}
 
@@ -269,9 +286,9 @@ tbody tr:hover{background:rgba(255,255,255,.02);}
   font-family:var(--font-mono); font-weight:700; font-size:11px;
   padding:3px 10px; border-radius:20px; display:inline-block;
 }
-.g-A{background:rgba(45,216,221,.15); color:var(--cyan-bright); border:1px solid rgba(45,216,221,.4);}
-.g-B{background:rgba(212,175,55,.15); color:var(--gold-bright); border:1px solid rgba(212,175,55,.4);}
-.g-C{background:rgba(212,175,55,.08); color:var(--gold); border:1px solid rgba(212,175,55,.25);}
+.g-A{background:rgba(255,194,51,.15); color:var(--cyan-bright); border:1px solid rgba(255,194,51,.4);}
+.g-B{background:rgba(255,122,26,.15); color:var(--gold-bright); border:1px solid rgba(255,122,26,.4);}
+.g-C{background:rgba(255,122,26,.08); color:var(--gold); border:1px solid rgba(255,122,26,.25);}
 .g-D{background:rgba(255,160,90,.1); color:#ffb46a; border:1px solid rgba(255,160,90,.3);}
 .g-E{background:rgba(255,120,90,.1); color:#ff8f6a; border:1px solid rgba(255,120,90,.3);}
 .g-F{background:rgba(255,77,109,.12); color:var(--danger-bright); border:1px solid rgba(255,77,109,.4);}
@@ -281,6 +298,50 @@ tbody tr:hover{background:rgba(255,255,255,.02);}
 
 footer{text-align:center; margin-top:36px; font-family:var(--font-mono); font-size:11px; color:var(--muted); opacity:.6;}
 
+
+/* ============================================================
+   CYBERPUNK LAYER
+   ============================================================ */
+.scan{position:fixed; inset:0; z-index:10; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 1px, transparent 1px 3px);}
+.scan::after{content:""; position:absolute; left:0; right:0; top:0; height:120px; background:linear-gradient(to bottom, transparent, rgba(255,122,26,.07), transparent); animation:sweep 7s linear infinite;}
+@keyframes sweep{from{transform:translateY(-140px);} to{transform:translateY(100vh);}}
+
+.floor{position:fixed; left:-30%; right:-30%; bottom:0; height:70vh; z-index:0; pointer-events:none; overflow:hidden; opacity:.3;
+  transform-origin:50% 100%; transform:perspective(380px) rotateX(64deg);
+  -webkit-mask-image:linear-gradient(to top,#000 10%,transparent 85%); mask-image:linear-gradient(to top,#000 10%,transparent 85%);}
+.floor i{position:absolute; left:0; right:0; top:-64px; bottom:0; background-size:64px 64px; animation:flow 1.6s linear infinite;
+  background-image:linear-gradient(rgba(255,122,26,.7) 1px,transparent 1px),linear-gradient(90deg,rgba(255,122,26,.7) 1px,transparent 1px);}
+@keyframes flow{to{transform:translateY(64px);}}
+
+.eyebrow::after{content:"_"; margin-left:4px; animation:blink 1s steps(1) infinite;}
+@keyframes blink{50%{opacity:0;}}
+.hud{display:flex; flex-wrap:wrap; justify-content:center; gap:6px 20px; margin:0 0 14px; font-family:var(--font-mono); font-size:11px; letter-spacing:.12em; color:var(--muted);}
+.hud b{color:var(--gold-bright); font-weight:400;}
+.hud .live::before{content:""; display:inline-block; width:7px; height:7px; margin-right:8px; border-radius:50%; background:var(--gold); box-shadow:0 0 8px var(--gold); animation:pulse 1.6s ease-in-out infinite;}
+@keyframes pulse{50%{transform:scale(1.5); opacity:.6;}}
+
+h1{position:relative; display:inline-block;}
+h1::before,h1::after{content:attr(data-text); position:absolute; left:0; top:0; width:100%; opacity:0; pointer-events:none; -webkit-text-fill-color:currentColor; background:none;}
+h1::before{color:#ff2a00; animation:gA 5s steps(1) 2s infinite;}
+h1::after{color:#ffd23f; animation:gB 5s steps(1) 2s infinite;}
+@keyframes gA{0%,92%,100%{opacity:0;} 93%{opacity:.9; transform:translate(-4px,1px); clip-path:inset(15% 0 55% 0);} 96%{opacity:.9; transform:translate(3px,-1px); clip-path:inset(60% 0 10% 0);} 98%{opacity:0;}}
+@keyframes gB{0%,92%,100%{opacity:0;} 94%{opacity:.9; transform:translate(4px,-1px); clip-path:inset(50% 0 20% 0);} 97%{opacity:.9; transform:translate(-3px,1px); clip-path:inset(5% 0 70% 0);} 99%{opacity:0;}}
+h1:hover::before{animation:gA .6s steps(1) infinite;} h1:hover::after{animation:gB .6s steps(1) infinite;}
+
+.panel{transition:transform .25s, box-shadow .25s;}
+.panel:hover{box-shadow:0 20px 50px -30px rgba(0,0,0,.8), 0 0 28px rgba(255,122,26,.18);}
+.submit-btn{box-shadow:0 0 22px rgba(255,122,26,.45), 0 10px 30px -12px rgba(255,122,26,.6);}
+tbody tr:hover{box-shadow:inset 3px 0 0 var(--gold);}
+.subject-row{animation:rowIn .35s cubic-bezier(.2,.9,.3,1.3) backwards;}
+@keyframes rowIn{from{transform:translateX(-14px); opacity:0;}}
+.panel h2, h1{text-shadow:0 0 18px rgba(255,122,26,.35);}
+h1{text-shadow:none;}
+.zap{animation:zap .45s steps(2) 1;}
+@keyframes zap{0%{transform:translateX(-8px); opacity:.7;} 25%{transform:translateX(10px) skewX(3deg);} 50%{transform:translateX(-5px); opacity:.9;} 75%{transform:translateX(3px);} 100%{transform:none; opacity:1;}}
+.bit{position:fixed; width:9px; height:9px; margin:-4px 0 0 -4px; background:var(--gold); z-index:9998; pointer-events:none; animation:burst .8s cubic-bezier(.1,.8,.3,1) forwards;}
+.bit:nth-child(3n){background:var(--gold-bright);}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(260deg) scale(.2); opacity:0;}}
+
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
   .bg-grid{animation:none;}
@@ -289,6 +350,8 @@ footer{text-align:center; margin-top:36px; font-family:var(--font-mono); font-si
 </head>
 <body>
 
+<div class="floor" aria-hidden="true"><i></i></div>
+<div class="scan" aria-hidden="true"></div>
 <div class="bg-grid"></div>
 <div class="bg-glow"></div>
 <div class="bg-vignette"></div>
@@ -298,7 +361,8 @@ footer{text-align:center; margin-top:36px; font-family:var(--font-mono); font-si
 
   <div class="masthead">
     <div class="eyebrow">Academic Records &middot; Ledger Interface</div>
-    <h1>Student Grading System</h1>
+    <h1 data-text="Student Grading System">Student Grading System</h1>
+    <p class="hud"><span class="live">SYS: <b>ONLINE</b></span><span>LOC: <b>TOKYO</b></span><span><b id="clock">--:--:--</b> JST</span></p>
     <div class="divider">
       <span class="rule"></span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 2l2.5 7.5H22l-6 5 2.3 7.5L12 17l-6.3 5L8 14.5 2 9.5h7.5z"/></svg>
@@ -328,13 +392,13 @@ footer{text-align:center; margin-top:36px; font-family:var(--font-mono); font-si
         </div>
         <div id="subjectsList"></div>
 
-        <div class="error-msg" id="errorMsg"></div>
+        <div class="error-msg" id="errorMsg" role="alert"></div>
         <button type="submit" class="submit-btn">Calculate Grade</button>
       </form>
     </section>
 
     <!-- SIGIL / RESULT PANEL -->
-    <section class="panel sigil-panel">
+    <section class="panel sigil-panel" aria-live="polite">
       <h2 style="align-self:flex-start;">Result <span class="tag">02</span></h2>
       <div id="sigilEmpty" class="sigil-empty">Enter marks and calculate<br>to reveal the result.</div>
 
@@ -443,9 +507,9 @@ function updateChip(input, chip) {
 
 function applyChipColor(chip, grade) {
   const colors = {
-    A: ['rgba(45,216,221,.15)', 'var(--cyan-bright)', 'rgba(45,216,221,.4)'],
-    B: ['rgba(212,175,55,.15)', 'var(--gold-bright)', 'rgba(212,175,55,.4)'],
-    C: ['rgba(212,175,55,.08)', 'var(--gold)', 'rgba(212,175,55,.25)'],
+    A: ['rgba(255,194,51,.15)', 'var(--cyan-bright)', 'rgba(255,194,51,.4)'],
+    B: ['rgba(255,122,26,.15)', 'var(--gold-bright)', 'rgba(255,122,26,.4)'],
+    C: ['rgba(255,122,26,.08)', 'var(--gold)', 'rgba(255,122,26,.25)'],
     D: ['rgba(255,160,90,.1)', '#ffb46a', 'rgba(255,160,90,.3)'],
     E: ['rgba(255,120,90,.1)', '#ff8f6a', 'rgba(255,120,90,.3)'],
     F: ['rgba(255,77,109,.12)', 'var(--danger-bright)', 'rgba(255,77,109,.4)'],
@@ -522,6 +586,7 @@ document.getElementById('studentForm').addEventListener('submit', function (e) {
 
   renderResult(record);
   saveToHistory(record);
+  window.cyberZap(document.querySelector('.sigil-panel'), this.querySelector('.submit-btn'));
 });
 
 // ---------- Result rendering (seal + hexagon sigil) ----------
@@ -569,7 +634,7 @@ function drawSigil(subjects) {
     ctx.clearRect(0, 0, w, h);
 
     // rings
-    ctx.strokeStyle = 'rgba(212,175,55,.15)';
+    ctx.strokeStyle = 'rgba(255,122,26,.15)';
     ctx.lineWidth = 1;
     [0.25, 0.5, 0.75, 1].forEach(r => {
       ctx.beginPath();
@@ -581,8 +646,8 @@ function drawSigil(subjects) {
     });
 
     // spokes + labels
-    ctx.strokeStyle = 'rgba(212,175,55,.15)';
-    ctx.fillStyle = '#8b899e';
+    ctx.strokeStyle = 'rgba(255,122,26,.15)';
+    ctx.fillStyle = '#a8957f';
     ctx.font = '10px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
     for (let i = 0; i < n; i++) {
@@ -606,13 +671,13 @@ function drawSigil(subjects) {
     }
     ctx.closePath();
     const grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, 'rgba(45,216,221,.35)');
-    grad.addColorStop(1, 'rgba(212,175,55,.35)');
+    grad.addColorStop(0, 'rgba(255,194,51,.35)');
+    grad.addColorStop(1, 'rgba(255,122,26,.35)');
     ctx.fillStyle = grad;
     ctx.fill();
-    ctx.strokeStyle = '#7cf1f4';
+    ctx.strokeStyle = '#ffdb7a';
     ctx.lineWidth = 1.6;
-    ctx.shadowColor = 'rgba(45,216,221,.8)';
+    ctx.shadowColor = 'rgba(255,194,51,.8)';
     ctx.shadowBlur = 8;
     ctx.stroke();
     ctx.shadowBlur = 0;
@@ -623,7 +688,7 @@ function drawSigil(subjects) {
       const p = pointAt(i, ratio);
       ctx.beginPath();
       ctx.arc(p.x, p.y, 2.6, 0, Math.PI * 2);
-      ctx.fillStyle = '#f2d879';
+      ctx.fillStyle = '#ffa55c';
       ctx.fill();
     }
   }
@@ -770,6 +835,40 @@ if (!reduceMotion) {
   });
   window.addEventListener('mouseleave', () => { glow.style.opacity = '0'; });
 }
+
+// ---------- Cyberpunk extras ----------
+(function () {
+  const clk = document.getElementById('clock');
+  function tick() { try { clk.textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date()); } catch (e) {} }
+  tick(); setInterval(tick, 1000);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  // decode (scramble) headings on load
+  const chars = '01#%&@$\u2593\u2591';
+  function decode(node, delay) {
+    const t = node.textContent; let n = 0;
+    setTimeout(() => {
+      const id = setInterval(() => {
+        node.textContent = t.split('').map((ch, i) => (i < n || ch === ' ') ? ch : chars[Math.floor(Math.random() * chars.length)]).join('');
+        n += .6; if (n > t.length) { node.textContent = t; clearInterval(id); }
+      }, 40);
+    }, delay);
+  }
+  document.querySelectorAll('.panel h2').forEach((h, i) => { const tn = h.firstChild; if (tn && tn.nodeType === 3 && tn.textContent.trim()) decode(tn, 200 + i * 250); });
+})();
+
+window.cyberZap = function (panelEl, fromEl) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  panelEl.classList.remove('zap'); void panelEl.offsetWidth; panelEl.classList.add('zap');
+  setTimeout(() => panelEl.classList.remove('zap'), 480);
+  const r = fromEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let k = 0; k < 18; k++) {
+    const d = document.createElement('i'), a = Math.random() * Math.PI * 2, m = 60 + Math.random() * 110;
+    d.className = 'bit'; d.style.left = cx + 'px'; d.style.top = cy + 'px';
+    d.style.setProperty('--dx', Math.cos(a) * m + 'px'); d.style.setProperty('--dy', (Math.sin(a) * m - 40) + 'px');
+    document.body.appendChild(d); setTimeout(() => d.remove(), 850);
+  }
+};
 
 // ---------- Init ----------
 initSubjects();
